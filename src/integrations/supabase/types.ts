@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.18"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
@@ -22,6 +22,7 @@ export type Database = {
           name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           built_in?: boolean
           created_at?: string
@@ -43,6 +44,7 @@ export type Database = {
           day: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           day: string
           user_id?: string
@@ -61,6 +63,7 @@ export type Database = {
           note: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           day: string
@@ -87,6 +90,7 @@ export type Database = {
           target: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           deadline?: string | null
           habit_id: string
@@ -114,7 +118,7 @@ export type Database = {
           color: string
           created_at: string
           created_on: string
-          frequency: Json
+          frequency: NonNullable<Json>
           icon: string
           id: string
           name: string
@@ -122,13 +126,14 @@ export type Database = {
           routine_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           archived?: boolean
           category_id?: string
           color?: string
           created_at?: string
           created_on?: string
-          frequency?: Json
+          frequency?: NonNullable<Json>
           icon?: string
           id: string
           name: string
@@ -142,7 +147,7 @@ export type Database = {
           color?: string
           created_at?: string
           created_on?: string
-          frequency?: Json
+          frequency?: NonNullable<Json>
           icon?: string
           id?: string
           name?: string
@@ -165,6 +170,7 @@ export type Database = {
           timezone: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           first_name?: string
@@ -198,6 +204,7 @@ export type Database = {
           sort_order: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id: string
           name: string
