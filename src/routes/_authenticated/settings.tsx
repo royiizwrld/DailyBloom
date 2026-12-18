@@ -15,6 +15,7 @@ import { IosInstallDialog } from "@/components/pwa/IosInstallDialog";
 import { supabase } from "@/integrations/supabase/client";
 import { validatePassword } from "@/lib/auth-validation";
 import { deleteMyAccount } from "@/lib/account.functions";
+import { useDemo } from "@/context/DemoContext";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
@@ -34,22 +35,24 @@ const card = "rounded-3xl border bg-card p-5 shadow-card";
 
 function SettingsPage() {
   const { user, profile, updateProfile, signOut } = useAuth();
+  const { isDemo, endDemo } = useDemo();
   const navigate = useNavigate();
   const logout = async () => {
-    await signOut();
+    if (isDemo) endDemo();
+    else await signOut();
     navigate({ to: "/", replace: true });
   };
   return (
     <div className="space-y-6">
       <PageHeader title="Settings" subtitle="Make Daily Bloom feel like yours." />
       <section className={card} aria-label="Your account">
-        <p className="font-display text-xl font-semibold">{displayName(profile) || "Your account"}</p>
-        <p className="text-sm text-muted-foreground">{user?.email}</p>
+        <p className="font-display text-xl font-semibold">{isDemo ? "Demo Mode" : displayName(profile) || "Your account"}</p>
+        {isDemo ? <><p className="mb-4 text-sm text-muted-foreground">Sample data stays in this tab. Demo changes aren't transferred to a new account.</p><Button asChild><Link to="/signup" onClick={endDemo}>Create an Account</Link></Button></> : <p className="text-sm text-muted-foreground">{user?.email}</p>}
       </section>
-      <NameForm />
+      {!isDemo && <NameForm />}
       <section className={card}>
         <h2 className="mb-1 font-display text-lg font-semibold">Appearance</h2>
-        <p className="mb-4 text-sm text-muted-foreground">System follows your device setting. Saved to your account.</p>
+        <p className="mb-4 text-sm text-muted-foreground">System follows your device setting. {isDemo ? "Try any look on this device." : "Saved to your account."}</p>
         <div onClickCapture={() => setTimeout(() => {
           const t = localStorage.getItem("theme");
           const v = t === "light" || t === "dark" ? t : "system";
@@ -68,7 +71,7 @@ function SettingsPage() {
         </div>
       </section>
       <InstallSection />
-      <PasswordForm />
+      {!isDemo && <PasswordForm />}
       <section className={card}>
         <h2 className="mb-3 font-display text-lg font-semibold">Legal</h2>
         <div className="flex flex-wrap gap-4 text-sm">
@@ -77,9 +80,9 @@ function SettingsPage() {
         </div>
       </section>
       <section className={card}>
-        <Button variant="outline" onClick={logout}><LogOut /> Log out</Button>
+        <Button variant="outline" onClick={logout}><LogOut /> {isDemo ? "Exit Demo Mode" : "Log out"}</Button>
       </section>
-      <DeleteAccount />
+      {!isDemo && <DeleteAccount />}
     </div>
   );
 }

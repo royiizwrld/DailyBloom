@@ -3,6 +3,7 @@ import { BarChart3, CalendarDays, CheckCircle2, ListChecks, Target, PanelLeftClo
 import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
+import { useDemo } from "@/context/DemoContext";
 import { useHabits } from "@/context/HabitsContext";
 import { Button } from "@/components/ui/button";
 import { CoachPanel } from "./coach/CoachPanel";
@@ -22,6 +23,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   useEffect(() => setCollapsed(localStorage.getItem(COLLAPSE_KEY) === "1"), []);
   const { profile } = useAuth();
+  const { isDemo, endDemo } = useDemo();
   const { loadError, reload, pendingSync, syncNow } = useHabits();
   const [online, setOnline] = useState(true);
   useEffect(() => {
@@ -77,13 +79,18 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-28 pt-5 md:px-8 md:pb-12 md:pt-10">
+        {isDemo && <div role="status" className="mb-5 flex flex-wrap items-center gap-x-1 gap-y-2 rounded-2xl border bg-accent/50 px-4 py-3 text-sm text-muted-foreground">
+          <span>You are exploring in Demo Mode.</span>
+          <Link to="/signup" onClick={endDemo} className="font-medium text-primary underline underline-offset-4">Create an Account</Link>
+          <span>to save your habits permanently.</span>
+        </div>}
         {loadError && (
           <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-destructive/40 bg-card p-4 text-sm">
             <span>{typeof navigator !== "undefined" && !navigator.onLine ? "You're offline, so your habits couldn't load." : "Your habits couldn't load."}</span>
             <Button size="sm" onClick={reload}>Retry</Button>
           </div>
         )}
-        {(!online || pendingSync > 0) && (
+        {!isDemo && (!online || pendingSync > 0) && (
           <div role="status" className="mb-4 flex items-center justify-between gap-3 rounded-2xl border bg-card px-4 py-2 text-sm text-muted-foreground">
             <span>
               {online ? "Syncing" : "Offline"}

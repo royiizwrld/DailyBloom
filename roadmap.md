@@ -1,4 +1,6 @@
 # Accounts, sync & install
+- [x] Demo entry on sign-in/sign-up, isolated sample state and exploration banner
+- [x] Verify demo check-ins, history, navigation, and no Cloud writes
 - [x] Landing page and public/protected routing
 - [x] Sign up, sign in, email verification, password reset, logout
 - [x] Terms and Privacy draft pages

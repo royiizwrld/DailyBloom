@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AuthLayout } from "@/components/site/SiteChrome";
 import { supabase } from "@/integrations/supabase/client";
+import { TryDemoButton } from "@/components/TryDemoButton";
 
 type Search = { redirect?: string | undefined; reset?: string | undefined };
 
@@ -95,6 +96,7 @@ function Login() {
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <Button type="submit" className="w-full" size="lg" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</Button>
       </form>
+      <TryDemoButton />
     </AuthLayout>
   );
 }

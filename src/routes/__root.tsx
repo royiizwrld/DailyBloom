@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AuthProvider } from "@/context/AuthContext";
+import { DemoProvider } from "@/context/DemoContext";
 import { InstallProvider } from "@/components/pwa/InstallContext";
 import { registerAppServiceWorker } from "@/components/pwa/register-sw";
 import { THEME_SCRIPT } from "@/components/ThemeToggle";
@@ -138,10 +139,12 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <AuthProvider>
+        <DemoProvider>
         <InstallProvider>
           <Outlet />
           <Toaster />
         </InstallProvider>
+        </DemoProvider>
       </AuthProvider>
     </QueryClientProvider>
   );

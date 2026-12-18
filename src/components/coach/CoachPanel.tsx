@@ -1,4 +1,6 @@
 import { authHeaders } from "@/lib/auth-fetch";
+import { Link } from "@tanstack/react-router";
+import { useDemo } from "@/context/DemoContext";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { Check, History, Leaf, Mic, MicOff, Plus, Trash2, X } from "lucide-react";
@@ -59,6 +61,7 @@ function parseActions(text: string, habits: Habit[], routineIds: string[]): { cl
 
 export function CoachPanel() {
   const [open, setOpen] = useState(false);
+  const { isDemo, endDemo } = useDemo();
   return (
     <>
       <button
@@ -70,7 +73,10 @@ export function CoachPanel() {
         <Leaf className="size-5" /> Coach
       </button>
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-md">{open && <CoachChat />}</SheetContent>
+        <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-md">{open && (isDemo ? <>
+          <SheetHeader className="border-b p-4"><SheetTitle>Habit coach</SheetTitle></SheetHeader>
+          <div className="space-y-4 p-6"><p className="text-sm text-muted-foreground">Explore check-ins, streaks and history in Demo Mode. Create an account to get AI coaching based on your own habits.</p><Button asChild><Link to="/signup" onClick={endDemo}>Create an Account</Link></Button></div>
+        </> : <CoachChat />)}</SheetContent>
       </Sheet>
     </>
   );

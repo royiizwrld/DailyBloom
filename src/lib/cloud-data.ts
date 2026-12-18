@@ -15,7 +15,7 @@ export const habitToRow = (h: Habit, user_id: string) => ({
   color: h.color,
   category_id: h.categoryId,
   routine_id: h.routineId,
-  frequency: h.frequency as unknown as Json,
+  frequency: h.frequency as unknown as NonNullable<Json>,
   reminder: h.reminder ?? null,
   archived: h.archived,
   created_on: h.createdAt,

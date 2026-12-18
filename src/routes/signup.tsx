@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { TERMS_VERSION } from "@/lib/legal";
 import { validateSignup, type SignupFields } from "@/lib/auth-validation";
 import { toast } from "sonner";
+import { TryDemoButton } from "@/components/TryDemoButton";
 
 export const Route = createFileRoute("/signup")({
   head: () => ({
@@ -90,6 +91,7 @@ function Signup() {
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <Button type="submit" className="w-full" size="lg" disabled={!agree || busy}>{busy ? "Creating account…" : "Create Account"}</Button>
       </form>
+      <TryDemoButton />
     </AuthLayout>
   );
 }

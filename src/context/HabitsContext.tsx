@@ -6,6 +6,8 @@ import { emptyData } from "@/lib/seed";
 import { supabase } from "@/integrations/supabase/client";
 import { goalToRow, habitToRow, importData, loadUserData, todayInZone } from "@/lib/cloud-data";
 import { useAuth } from "./AuthContext";
+import { useDemo } from "./DemoContext";
+import { readDemoData, writeDemoData } from "@/lib/demo-mode";
 import { enqueue, flushQueue, readCache, readQueue, writeCache, type SyncOp } from "@/lib/sync-queue";
 
 /** Legacy key from the local-only version; read once for the import prompt. */
@@ -59,6 +61,7 @@ function readLegacy(): HabitData | null {
 
 export function HabitsProvider({ children }: { children: ReactNode }) {
   const { user, profile } = useAuth();
+  const { isDemo } = useDemo();
   const userId = user?.id;
   const tz = profile?.timezone ?? (typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone : "UTC");
   const [data, setData] = useState<HabitData>(emptyData);
@@ -80,6 +83,13 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
   }, [tz]);
 
   useEffect(() => {
+    if (isDemo) {
+      setData(readDemoData(todayInZone(tz)));
+      setLoaded(true);
+      setLoadError(null);
+      setPendingImport(null);
+      return;
+    }
     if (!userId) return;
     let cancelled = false;
     setLoadError(null);
@@ -97,7 +107,7 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
       })
       .catch((e: Error) => !cancelled && !cached && setLoadError(e.message || "Couldn't load your habits."));
     return () => { cancelled = true; };
-  }, [userId, nonce]);
+  }, [userId, nonce, isDemo, tz]);
 
   const reload = useCallback(() => setNonce((n) => n + 1), []);
 
@@ -105,7 +115,7 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
   const flushing = useRef(false);
 
   const flush = useCallback(async () => {
-    if (!userId || flushing.current || (typeof navigator !== "undefined" && !navigator.onLine)) return;
+    if (isDemo || !userId || flushing.current || (typeof navigator !== "undefined" && !navigator.onLine)) return;
     if (!readQueue(userId).length) return;
     flushing.current = true;
     try {
@@ -116,11 +126,11 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
     } finally {
       flushing.current = false;
     }
-  }, [userId]);
+  }, [userId, isDemo]);
 
   /** Save via the outbox: write now if possible; on network failure keep it queued and sync later. */
   const persist = useCallback((label: string, ops: SyncOp[]) => {
-    if (!userId) return;
+    if (isDemo || !userId) return;
     enqueue(userId, { id: uid(), label, ops, attempts: 0 });
     setPending(readQueue(userId).length);
     if (typeof navigator !== "undefined" && !navigator.onLine) {
@@ -128,10 +138,10 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
       return;
     }
     void flush();
-  }, [userId, flush]);
+  }, [userId, flush, isDemo]);
 
   useEffect(() => {
-    if (!userId) return;
+    if (isDemo || !userId) return;
     setPending(readQueue(userId).length);
     const on = () => void flush();
     const vis = () => document.visibilityState === "visible" && void flush();
@@ -139,9 +149,13 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
     document.addEventListener("visibilitychange", vis);
     const t = setInterval(on, 30_000);
     return () => { window.removeEventListener("online", on); document.removeEventListener("visibilitychange", vis); clearInterval(t); };
-  }, [userId, flush]);
+  }, [userId, flush, isDemo]);
 
-  useEffect(() => { if (userId && loaded) writeCache(userId, data); }, [userId, loaded, data]);
+  useEffect(() => {
+    if (!loaded) return;
+    if (isDemo) writeDemoData(data);
+    else if (userId) writeCache(userId, data);
+  }, [userId, loaded, data, isDemo]);
 
   const todayKey = today.getTime();
 

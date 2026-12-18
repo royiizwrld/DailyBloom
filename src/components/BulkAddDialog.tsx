@@ -1,4 +1,6 @@
 import { authHeaders } from "@/lib/auth-fetch";
+import { Link } from "@tanstack/react-router";
+import { useDemo } from "@/context/DemoContext";
 import { useState } from "react";
 import { AlertTriangle, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -24,6 +26,7 @@ const EXAMPLE = `Morning: wake up 6am, drink water, 20 min stretching, read 10 p
 Gym Mon/Wed/Fri, code 1 hour weekdays, journal before bed, no phone after 10pm`;
 
 export function BulkAddDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+  const { isDemo, endDemo } = useDemo();
   const { categories, routines, habits, addHabits } = useHabits();
   const [text, setText] = useState("");
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -44,6 +47,7 @@ export function BulkAddDialog({ open, onOpenChange }: { open: boolean; onOpenCha
   };
 
   const parse = async () => {
+    if (isDemo) { setError("AI bulk add needs an account. You can still create and edit habits manually in Demo Mode."); return; }
     setLoading(true);
     setError(null);
     try {
@@ -82,6 +86,7 @@ export function BulkAddDialog({ open, onOpenChange }: { open: boolean; onOpenCha
           <DialogTitle>Bulk add habits</DialogTitle>
           <DialogDescription>Describe your routine in your own words. You'll review everything before it's saved.</DialogDescription>
         </DialogHeader>
+        {isDemo && <p className="text-sm text-muted-foreground">AI suggestions require an account. <Link to="/signup" onClick={endDemo} className="text-primary underline">Create an Account</Link> or try adding habits manually.</p>}
 
         {!rows ? (
           <div className="space-y-3">
